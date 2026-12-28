@@ -25,6 +25,9 @@ func (b *Book) RecordCertificate(in Certificate, now string) (Certificate, []str
 	if in.CertNo == "" {
 		return in, nil, errors.New("give the certificate number printed on it")
 	}
+	if in.Authority == "" {
+		return in, nil, errors.New("choose the authority that issued the certificate")
+	}
 	if !AuthorityKnown(in.Authority) {
 		return in, nil, fmt.Errorf("unknown authority %q", in.Authority)
 	}
@@ -37,6 +40,9 @@ func (b *Book) RecordCertificate(in Certificate, now string) (Certificate, []str
 	}
 	if !in.IssuedOn.Known() {
 		return in, nil, errors.New("give the date printed on the certificate")
+	}
+	if err := notAfterToday("the issue date", in.IssuedOn, now); err != nil {
+		return in, nil, err
 	}
 	if in.NetGrams <= 0 || in.Packages <= 0 {
 		return in, nil, errors.New("give the net weight and packages the certificate states")
@@ -73,7 +79,7 @@ func (b *Book) RecordCertificate(in Certificate, now string) (Certificate, []str
 	in.ID, in.RecordedAt = b.newID("H"), now
 	in.Seq = len(b.Certificates) + 1
 	b.Certificates = append(b.Certificates, in)
-	return in, CertificateProblems(in, b.CurrentCertificates()), nil
+	return in, CertificateProblems(in, b.CurrentCertificates(), c.ShipmentDate), nil
 }
 
 // CurrentCertificates are the entries no correction has replaced, by entry number.
@@ -95,12 +101,15 @@ func (b *Book) CurrentCertificates() []Certificate {
 }
 
 // CertificateProblems are the checks of one current certificate against what
-// was recorded about its consignment when it was entered.
-func CertificateProblems(c Certificate, current []Certificate) []string {
+// was recorded about its consignment when it was entered, plus the
+// consignment's shipment date now (ship), which a later edit may have moved.
+func CertificateProblems(c Certificate, current []Certificate, ship Date) []string {
 	var out []string
 	s := c.Snapshot
 	if s.ShipmentDate.Known() && c.IssuedOn.After(s.ShipmentDate) {
 		out = append(out, fmt.Sprintf("issued %s, after the shipment date %s: an EU certificate cannot be issued retrospectively (%s, %s).", c.IssuedOn, s.ShipmentDate, Rules["hc-not-retro"].Where, "EIC 2012"))
+	} else if ship.Known() && c.IssuedOn.After(ship) {
+		out = append(out, fmt.Sprintf("issued %s, after the shipment date %s now on the consignment (it was %s when this was entered): an EU certificate cannot be issued retrospectively (%s, %s).", c.IssuedOn, ship, s.ShipmentDate, Rules["hc-not-retro"].Where, "EIC 2012"))
 	}
 	if c.NetGrams != s.NetGrams || c.Packages != s.Packages {
 		out = append(out, fmt.Sprintf("states %s in %d packages; the consignment said %s in %d.", FormatKg(c.NetGrams), c.Packages, FormatKg(s.NetGrams), s.Packages))

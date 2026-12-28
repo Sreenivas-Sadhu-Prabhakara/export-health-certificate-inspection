@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-const now = "2027-03-01T10:00:00+05:30"
+const now = "2027-03-25T10:00:00+05:30" // after every date the fixtures record
 
 func ip(n int) *int { return &n }
 
@@ -388,5 +388,52 @@ func TestDatesAndKeys(t *testing.T) {
 	}
 	if Key("SB 12/345") != Key("sb-12345") {
 		t.Fatal("Key folding")
+	}
+}
+
+// Review: a result or certificate dated after the moment of entry has not
+// happened yet and must not count.
+func TestFutureResultOrCertificateRefused(t *testing.T) {
+	b, c := fixture(t)
+	early := "2027-03-08T23:30:00+05:30" // still 8 March in India
+	if _, err := b.AddResult(c.ID, TestResult{Test: "Antibiotic residues", SampledOn: "2027-03-09", Outcome: Pending}, early); err == nil || !strings.Contains(err.Error(), "after today") {
+		t.Fatalf("future sample date accepted: %v", err)
+	}
+	if _, err := b.AddResult(c.ID, TestResult{Test: "Antibiotic residues", SampledOn: "2027-03-05", ReportOn: "2027-03-09", LabOK: true, ReportRef: c.InvoiceNo, Outcome: Pass}, early); err == nil {
+		t.Fatal("a pass with a report dated tomorrow was accepted")
+	}
+	if _, err := b.AddResult(c.ID, TestResult{Test: "Antibiotic residues", SampledOn: "2027-03-05", ReportOn: "2027-03-08", LabOK: true, ReportRef: c.InvoiceNo, Outcome: Pass}, early); err != nil {
+		t.Fatalf("a report dated today was refused: %v", err)
+	}
+	if _, _, err := b.RecordCertificate(Certificate{ConsignmentID: c.ID, CertNo: "HC-9", Authority: "EIC", IssuedOn: "2027-03-09", DocKind: ShippingBill, DocNo: "SB 1", NetGrams: 10_000_000, Packages: 1000}, early); err == nil {
+		t.Fatal("a certificate dated tomorrow was recorded as issued")
+	}
+	if _, _, err := b.RecordCertificate(Certificate{ConsignmentID: c.ID, CertNo: "HC-9", Authority: "", IssuedOn: "2027-03-08", DocKind: ShippingBill, DocNo: "SB 1", NetGrams: 10_000_000, Packages: 1000}, early); err == nil || !strings.Contains(err.Error(), "choose") {
+		t.Fatalf("empty authority should say what to do: %v", err)
+	}
+}
+
+// Review: moving the shipment date before a recorded certificate's issue date
+// makes it retrospective; the consignment, the register and the edit must say so.
+func TestShipmentDateMovedBeforeCertificateBlocks(t *testing.T) {
+	b, c := fixture(t)
+	pass(t, b, c, "2027-03-10")
+	if _, problems, err := b.RecordCertificate(Certificate{ConsignmentID: c.ID, CertNo: "HC-1", Authority: "EIC", IssuedOn: "2027-03-19", DocKind: ShippingBill, DocNo: "SB 5", NetGrams: 10_000_000, Packages: 1000}, now); err != nil || len(problems) != 0 {
+		t.Fatalf("clean certificate: %v %v", err, problems)
+	}
+	if v, _ := b.Evaluate(c.ID); !v.Ready {
+		t.Fatalf("clean case should be ready: %s", blocks(v))
+	}
+	c.ShipmentDate = "2027-03-17" // the vessel was brought forward
+	_, warn, err := b.PutConsignment(c)
+	if err != nil || len(warn) != 1 || !strings.Contains(warn[0], "retrospectively") {
+		t.Fatalf("edit did not warn: %v %v", err, warn)
+	}
+	if v, _ := b.Evaluate(c.ID); v.Ready || !strings.Contains(blocks(v), "HC-1 is dated 2027-03-19, after the shipment date 2027-03-17") {
+		t.Fatalf("retrospective certificate did not block: %s", blocks(v))
+	}
+	cert := b.CurrentCertificates()[0]
+	if p := strings.Join(CertificateProblems(cert, b.CurrentCertificates(), "2027-03-17"), " "); !strings.Contains(p, "now on the consignment") {
+		t.Fatalf("register does not flag it: %q", p)
 	}
 }

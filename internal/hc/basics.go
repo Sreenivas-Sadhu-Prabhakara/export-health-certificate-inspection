@@ -39,6 +39,28 @@ func (d Date) time() time.Time {
 	return t
 }
 
+// dayOf is the calendar day of an RFC 3339 stamp, in the stamp's own offset;
+// "" when the stamp cannot be read.
+func dayOf(stamp string) Date {
+	t, err := time.Parse(time.RFC3339, stamp)
+	if err != nil {
+		return ""
+	}
+	return DateOf(t)
+}
+
+// notAfterToday refuses a date that has not happened yet at the moment of entry.
+func notAfterToday(what string, d Date, now string) error {
+	today := dayOf(now)
+	if today == "" {
+		return fmt.Errorf("the tool's clock gave no date (%q)", now)
+	}
+	if d.After(today) {
+		return fmt.Errorf("%s %s is after today (%s): record it once it has happened", what, d, today)
+	}
+	return nil
+}
+
 // Known says whether a day was recorded.
 func (d Date) Known() bool { return d != "" }
 

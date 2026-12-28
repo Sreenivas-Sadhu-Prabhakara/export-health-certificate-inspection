@@ -122,6 +122,10 @@ func (b *Book) Evaluate(consignmentID string) (Verdict, error) {
 	}
 
 	for _, cert := range v.Certificates {
+		if ship.Known() && cert.IssuedOn.After(ship) {
+			v.add("block", "hc-not-retro", "Certificate %s is dated %s, after the shipment date %s: an EU certificate cannot be issued retrospectively. Check the shipment date, or record a correction of the certificate.", cert.CertNo, cert.IssuedOn, ship)
+			continue
+		}
 		v.add("warn", "", "Certificate %s is already recorded for this consignment (issued %s).", cert.CertNo, cert.IssuedOn)
 	}
 

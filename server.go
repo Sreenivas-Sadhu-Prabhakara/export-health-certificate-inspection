@@ -129,7 +129,11 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		for _, c := range b.Certificates {
 			view := certView{Certificate: c, Current: isCurrent[c.ID], Problems: []string{}}
 			if view.Current {
-				view.Problems = append(view.Problems, hc.CertificateProblems(c, current)...)
+				var ship hc.Date
+				if con, ok := b.Consignment(c.ConsignmentID); ok {
+					ship = con.ShipmentDate
+				}
+				view.Problems = append(view.Problems, hc.CertificateProblems(c, current, ship)...)
 			}
 			out.Certificates = append(out.Certificates, view)
 		}

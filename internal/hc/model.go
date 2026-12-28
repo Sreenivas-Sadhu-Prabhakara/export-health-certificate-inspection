@@ -249,6 +249,9 @@ func (b *Book) PutEstablishment(e Establishment) (Establishment, error) {
 	if e.Country != India && e.Country != Philippines {
 		return e, errors.New("choose India or the Philippines")
 	}
+	if e.Authority == "" {
+		return e, errors.New("choose the approving / certifying authority")
+	}
 	if !AuthorityKnown(e.Authority) {
 		return e, fmt.Errorf("unknown authority %q", e.Authority)
 	}
@@ -437,6 +440,9 @@ func (b *Book) PutConsignment(c Consignment) (Consignment, []string, error) {
 		if cert.ConsignmentID != c.ID {
 			continue
 		}
+		if c.ShipmentDate.Known() && cert.IssuedOn.After(c.ShipmentDate) {
+			warn = append(warn, fmt.Sprintf("certificate %s is dated %s, after the new shipment date %s: an EU certificate cannot be issued retrospectively.", cert.CertNo, cert.IssuedOn, c.ShipmentDate))
+		}
 		if cert.NetGrams != c.NetGrams || cert.Packages != c.Packages {
 			warn = append(warn, fmt.Sprintf("certificate %s still records %s in %d packages; the consignment now says %s in %d. Record a correction of the certificate if it was reissued.",
 				cert.CertNo, FormatKg(cert.NetGrams), cert.Packages, FormatKg(c.NetGrams), c.Packages))
@@ -492,6 +498,12 @@ func (b *Book) AddResult(consignmentID string, r TestResult, now string) (TestRe
 	}
 	if r.ReportOn.Known() && r.ReportOn.Before(r.SampledOn) {
 		return r, errors.New("the report cannot be dated before the sample was drawn")
+	}
+	if err := notAfterToday("the sample date", r.SampledOn, now); err != nil {
+		return r, err
+	}
+	if err := notAfterToday("the report date", r.ReportOn, now); err != nil {
+		return r, err
 	}
 	if r.Supersedes != "" {
 		found := false

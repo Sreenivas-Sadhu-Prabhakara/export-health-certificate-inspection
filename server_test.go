@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-var clock = func() time.Time { return time.Date(2027, 3, 1, 10, 0, 0, 0, time.UTC) }
+var clock = func() time.Time { return time.Date(2027, 3, 25, 10, 0, 0, 0, time.UTC) }
 
 func newServer(t *testing.T, path string) *Server {
 	t.Helper()
@@ -85,7 +85,7 @@ func TestEndToEndAndRestart(t *testing.T) {
 	// restart: everything is read back from the file
 	s2 := newServer(t, path)
 	st := must(t, call(t, s2, "GET", "/api/state", nil))
-	if len(st["consignments"].([]any)) != 1 || len(st["certificates"].([]any)) != 1 || st["today"] != "2027-03-01" {
+	if len(st["consignments"].([]any)) != 1 || len(st["certificates"].([]any)) != 1 || st["today"] != "2027-03-25" {
 		t.Fatalf("state after restart: %v", st)
 	}
 	l := must(t, call(t, s2, "GET", "/api/lookup?doc=sb55", nil))

@@ -38,7 +38,7 @@ fieldset.ph legend { font-size: .85rem; font-weight: 700; color: var(--ink-2); p
 .rec dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0 0; font-size: .85rem; }
 .rec dt { color: var(--ink-3); }
 .rec dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.rec p { margin: 6px 0 0; font-size: .86rem; color: var(--ink-2); }
+.rec p { margin: 6px 0 0; font-size: .86rem; color: var(--ink-2); overflow-wrap: anywhere; }
 .rec ul { margin: 6px 0 0; padding-left: 18px; font-size: .85rem; color: var(--ink-2); }
 .rec .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .rec .acts button, .small-btn { font: inherit; font-size: .8rem; cursor: pointer; padding: 5px 10px; border-radius: 7px;

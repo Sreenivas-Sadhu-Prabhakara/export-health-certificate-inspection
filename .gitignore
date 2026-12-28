@@ -1,0 +1,16 @@
+# the built binary
+/export-health-certificate-inspection
+/export-health-certificate-inspection.exe
+
+# the register: approval numbers, consignments and certificates of a real business
+*-data.json
+*-data.json.tmp-*
+
+# scratch and gate output
+.tmp/
+
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

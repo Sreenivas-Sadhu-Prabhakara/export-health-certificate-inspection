@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Export Health Certificate &amp; Inspection Organizer · Open MSME</title>
+<meta name="description" content="A free, offline tool for exporters of fish, marine, dairy, egg, honey and other animal products in India and the Philippines: track establishment approvals, schedule the pre-shipment lab tests, prepare each consignment's health-certificate application and store issued certificates against the shipping bill or export declaration.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Export Health Certificates <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Exports of animal origin · India and the Philippines</p>
+    <h1>Export health certificate &amp; inspection organiser</h1>
+    <p class="lede">The EU and many other markets clear products of animal origin only with an official health certificate. That certificate comes from the EIC/EIA in India, or from BFAR or FDA in the Philippines. Small exporters lose shipments in three ways: the plant approval lapses, a sample misses its window, or the paper is missing when the cargo reaches the border. This tool keeps all three in view, one consignment at a time.</p>
+    <div class="who">
+      <span class="pill">Fish, marine, dairy, egg, honey and processed animal products</span>
+      <span class="pill reg">Export (Quality Control and Inspection) Act, 1963 · RA 8550 as amended by RA 10654</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Establishment approvals</h3><p>Approval numbers, the markets and product categories they cover, and their validity. Approvals are judged on each consignment's shipment date, not only today. An approval with no expiry date recorded is never shown as valid.</p></div>
+      <div class="feat"><h3>Sampling schedule</h3><p>For each test the destination asks for, the earliest and latest day to draw the sample, worked back from the shipment date. Pending, failed, stale and wrong-consignment results block the application.</p></div>
+      <div class="feat"><h3>Application per consignment</h3><p>A printable summary of everything the application asks for, with its documents checklist. It is stamped DRAFT, with the reasons, until nothing recorded stops it.</p></div>
+      <div class="feat"><h3>Certificates by shipping bill</h3><p>An append-only register of issued certificates. Look one up by shipping bill or export declaration, typed any way. Consignments whose shipment date has come with no certificate are listed.</p></div>
+    </div>
+
+    <h2>Who it's for</h2>
+    <p>Small exporters and processors in <strong>India</strong> who need an EIC/EIA health certificate, and in the <strong>Philippines</strong> who need one from BFAR or FDA. It suits a single plant or a merchant exporter shipping from several approved plants.</p>
+
+    <h2>A worked example (made up)</h2>
+    <p>Every name and number here is invented. Use the shape, not the figures.</p>
+    <pre tabindex="0"><code>Establishment   Example Seafoods Unit 1 (EIC), approval 1567, markets EU,
+                categories Crustaceans, valid 2025-06-01 to 2027-05-31
+Requirement     EU / Crustaceans: antibiotic residues, sample at most 10 days
+                before shipment, lab turnaround 4 days (confirmed, with source)
+Consignment     JOB-114, frozen shrimp, 18,144.000 kg in 1,600 cartons,
+                invoice SS/26-27/114, shipment 2027-01-15
+Application lead (setting)  2 days
+
+Sampling window
+  earliest  2027-01-15 - 10 days          = 2027-01-05
+  latest    2027-01-15 - 4 days - 2 days  = 2027-01-09
+
+Result sampled 2027-01-07, pass, report quotes "SS 26-27 114"
+  -> matches the invoice (case, spaces and punctuation ignored)
+  -> nothing recorded blocks the application; the authority still decides
+
+If the ship slips to 2027-01-25, the same sample is 18 days old:
+  -> blocked, "sample again"</code></pre>
+
+    <h2>The rules it uses, and where they come from</h2>
+    <ul>
+      <li><strong>India:</strong> the EIC's <em>Executive Instructions for Approval and Monitoring of Fish &amp; Fishery Products for Export</em> (Issue 4, March 2012). From it the tool takes these rules. Approval normally runs two years, and renewal is applied for at least 60 days before expiry. A certificate is issued only for products from an establishment with a valid approval number. An EU certificate is issued before or on the day of shipment and never retrospectively. Test reports are made per consignment and quote its invoice number. For the EU, crustaceans and aquaculture products are tested for antibiotic residues and cephalopods for cadmium. This is a 2012 document, and the EU regulations it names have since been replaced, so everything taken from it is labelled <em>check current rules</em>.</li>
+      <li><strong>Philippines:</strong> BFAR's <em>Summary of Export Regulations</em> (uploaded 2021), covering FAO 210, FAO 228 and the shell orders FAO 157, 158, 168, 168-2 and 11. Also RA 8550 as amended by RA 10654, and BFAR's online export clearance, launched 4 December 2026. For BFAR consignments the tool hard-stops on coral, CITES Appendix I species, triton and helmet shells and the named giant clams. It asks for the size where a shell has a minimum. Any species not in its data gets "ask BFAR", never "allowed".</li>
+      <li><strong>No fee is printed</strong>: the EIC fee figures found disagreed. <strong>No FDA Philippines rule is built in</strong>: none could be confirmed. Record what your FDA letter says as a requirement.</li>
+    </ul>
+
+    <h2>Install and run</h2>
+    <pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/export-health-certificate-inspection
+cd export-health-certificate-inspection
+go build .
+./export-health-certificate-inspection -addr 127.0.0.1:8080 -data ./export-health-certificate-inspection-data.json
+# then open http://127.0.0.1:8080</code></pre>
+    <p>It needs Go 1.25 or later to build and nothing else. Your book is one JSON file, readable only by your own user account. Nothing is sent anywhere.</p>
+
+    <div class="note">
+      <p><strong>What it does not do.</strong> It files nothing and is connected to no EIC, BFAR or FDA system. The application summary is <strong>this tool's own working layout</strong>: it is not the prescribed form and not a certificate, so copy it onto the current official form. The tool knows only what you record. A destination with no requirement recorded is reported as "not in this tool's data", never as needing no tests. "Ready" means nothing you recorded stops the application. It never means the consignment complies. Confirm every requirement with the destination's current rules and your certifying office.</p>
+    </div>
+
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Export Health Certificate &amp; Inspection Organizer · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Export Health Certificates <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your book is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Exports of animal origin · India and the Philippines</p>
+    <h1>Export health certificate &amp; inspection organiser</h1>
+    <p class="lede">Keep your establishment approvals, the pre-shipment tests each destination asks for, the application for each consignment and the certificates issued against each shipping bill or export declaration, in one book on your own machine.</p>
+    <div class="who">
+      <span class="pill">Fish, marine, dairy, egg, honey and processed animal products</span>
+      <span class="pill reg">Export (Quality Control and Inspection) Act, 1963 · RA 8550 as amended by RA 10654</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="consignments" aria-pressed="true">Consignments</button>
+    <button type="button" data-tab="consignment" aria-pressed="false">Add or edit a consignment</button>
+    <button type="button" data-tab="approvals" aria-pressed="false">Establishment approvals</button>
+    <button type="button" data-tab="requirements" aria-pressed="false">Test requirements</button>
+    <button type="button" data-tab="certificates" aria-pressed="false">Issued certificates</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings &amp; sources</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── consignments ───────── -->
+  <section class="card panel" id="panel-consignments">
+    <h2>Consignments and their readiness</h2>
+    <div id="unshipped"></div>
+    <div id="consignment-list" class="recs"></div>
+    <p class="empty" id="consignment-empty" hidden>No consignments yet. Record your establishment under <em>Establishment approvals</em>, the tests your destination asks for under <em>Test requirements</em>, then add a consignment.</p>
+
+    <div id="detail" hidden>
+      <h3 class="sub" id="detail-title"></h3>
+      <div id="verdict"></div>
+      <h3 class="sub">Sampling schedule</h3>
+      <p class="hint">Worked back from the planned shipment date: the latest day to draw a sample is the shipment date less the lab's turnaround and your application lead (<span id="lead-text"></span> days). The earliest day comes from the sample age limit you recorded, if any.</p>
+      <div id="schedule" class="recs"></div>
+
+      <h3 class="sub">Record a lab result</h3>
+      <p class="hint">Results are never edited or deleted. If one was typed wrongly, record the right one and choose it under <em>Corrects</em>; the original stays on the record, marked as replaced. A failed result stands unless it is corrected.</p>
+      <form id="result-form" autocomplete="off">
+        <div class="row2">
+          <div class="field"><label for="r-test">Test</label><select id="r-test"></select></div>
+          <div class="field"><label for="r-outcome">Result</label>
+            <select id="r-outcome"><option value="pending">Pending - sample sent</option><option value="pass">Pass</option><option value="fail">Fail</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="r-sampled">Sample drawn on</label><div class="inp"><input type="date" id="r-sampled" required></div></div>
+          <div class="field"><label for="r-report">Report dated <span class="hint">needed for pass or fail</span></label><div class="inp"><input type="date" id="r-report"></div></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="r-lab">Laboratory</label><input type="text" id="r-lab"></div>
+          <div class="field"><label for="r-reportno">Report number</label><input type="text" id="r-reportno"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="r-ref">Invoice / PO number printed on the report</label><input type="text" id="r-ref"></div>
+          <div class="field"><label for="r-supersedes">Corrects <span class="hint">only to fix a recording mistake</span></label><select id="r-supersedes"></select></div>
+        </div>
+        <label class="check"><input type="checkbox" id="r-labok"> The certifying authority accepts this laboratory (EIA or EIC-approved lab; BFAR or accredited lab)</label>
+        <div class="field"><label for="r-reason">Reason for the correction</label><input type="text" id="r-reason"></div>
+        <div class="btnrow"><button class="btn primary" type="submit">Record result</button></div>
+      </form>
+      <div id="results" class="recs"></div>
+
+      <h3 class="sub">Application summary</h3>
+      <p class="note">This is <strong>this tool's own working layout</strong>, not the EIC/EIA, BFAR or FDA application form and not a certificate. Copy it onto the current official form. While anything blocks, it is stamped DRAFT.</p>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="app-print">Print it</button>
+        <a class="btn ghost" id="app-download" href="api/application">Download as text</a>
+      </div>
+      <pre id="app-text" tabindex="0" aria-label="Application summary"></pre>
+    </div>
+  </section>
+
+  <!-- ───────── consignment form ───────── -->
+  <section class="card panel" id="panel-consignment" hidden>
+    <h2 id="c-heading">Add a consignment</h2>
+    <form id="consignment-form" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="c-ref">Your reference</label><input type="text" id="c-ref" placeholder="e.g. your own job number" required></div>
+        <div class="field"><label for="c-est">Processed in</label><select id="c-est"></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="c-dest">Destination market <span class="hint">as on the approval, e.g. EU</span></label><input type="text" id="c-dest" required></div>
+        <div class="field"><label for="c-destcountry">Destination country</label><input type="text" id="c-destcountry"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="c-cat">Product category <span class="hint">as in the requirement</span></label><input type="text" id="c-cat" list="cat-list" required><datalist id="cat-list"></datalist></div>
+        <div class="field"><label for="c-product">Product description</label><input type="text" id="c-product"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="c-species">Species, scientific name</label><input type="text" id="c-species"></div>
+        <div class="field"><label for="c-lots">Lot / production codes</label><input type="text" id="c-lots"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="c-net">Net weight <span class="hint">kilograms, up to 3 decimals</span></label><div class="inp has-suf"><input type="text" id="c-net" inputmode="decimal" placeholder="e.g. 12,500.000"><span class="suf">kg</span></div></div>
+        <div class="field"><label for="c-pkgs">Packages / cartons</label><input type="text" id="c-pkgs" inputmode="numeric"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="c-invoice">Invoice number <span class="hint">the lab report must quote it</span></label><input type="text" id="c-invoice"></div>
+        <div class="field"><label for="c-ship">Planned shipment date</label><div class="inp"><input type="date" id="c-ship"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="c-consignee">Consignee</label><input type="text" id="c-consignee"></div>
+        <div class="field"><label for="c-port">Port of loading</label><input type="text" id="c-port"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="c-transport">Vessel / flight</label><input type="text" id="c-transport"></div>
+        <div class="field"><label for="c-sb">Shipping bill (IN) / export declaration (PH) <span class="hint">if known yet</span></label><input type="text" id="c-sb"></div>
+      </div>
+      <fieldset class="ph" id="ph-screen">
+        <legend>Philippine species screen <span class="hint">asked for BFAR consignments</span></legend>
+        <div class="row2">
+          <div class="field"><label for="c-coral">Is any of it coral, raw or worked?</label>
+            <select id="c-coral"><option value="">Not answered</option><option value="no">No</option><option value="yes">Yes</option></select></div>
+          <div class="field"><label for="c-cites">Is the species on CITES Appendix I?</label>
+            <select id="c-cites"><option value="">Not answered</option><option value="no">No</option><option value="yes">Yes</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="c-size">Smallest piece in the lot <span class="hint">mm, for shells with a minimum size</span></label><input type="text" id="c-size" inputmode="numeric"></div>
+          <div class="field"><label for="c-clear">BFAR export commodity clearance reference</label><input type="text" id="c-clear"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="c-inside"> The size is an inside measurement</label>
+      </fieldset>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save consignment</button>
+        <button class="btn ghost" type="button" id="c-new">Start a new one</button>
+        <button class="btn ghost" type="button" id="c-delete" hidden>Delete this consignment</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── approvals ───────── -->
+  <section class="card panel" id="panel-approvals" hidden>
+    <h2>Establishment approvals</h2>
+    <p class="hint">Judged today here; each consignment is judged on its own shipment date. An approval with no expiry date recorded is never shown as valid.</p>
+    <div id="approval-list" class="recs"></div>
+    <p class="empty" id="approval-empty" hidden>No establishments yet.</p>
+    <h3 class="sub" id="e-heading">Add an establishment</h3>
+    <form id="est-form" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="e-name">Establishment name</label><input type="text" id="e-name" required></div>
+        <div class="field"><label for="e-no">Approval number</label><input type="text" id="e-no" required></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="e-country">Country</label><select id="e-country"><option value="IN">India</option><option value="PH">Philippines</option></select></div>
+        <div class="field"><label for="e-auth">Approving / certifying authority</label><select id="e-auth"></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="e-markets">Markets the approval covers <span class="hint">separate with commas, e.g. EU, China</span></label><input type="text" id="e-markets"></div>
+        <div class="field"><label for="e-cats">Product categories it covers <span class="hint">separate with commas</span></label><input type="text" id="e-cats"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="e-from">Valid from</label><div class="inp"><input type="date" id="e-from"></div></div>
+        <div class="field"><label for="e-to">Valid to <span class="hint">the date on your approval</span></label><div class="inp"><input type="date" id="e-to"></div></div>
+      </div>
+      <div class="field"><label for="e-note">Note</label><input type="text" id="e-note"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save establishment</button>
+        <button class="btn ghost" type="button" id="e-new">Start a new one</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── requirements ───────── -->
+  <section class="card panel" id="panel-requirements" hidden>
+    <h2>What each destination asks for</h2>
+    <p class="hint">The tool knows only the requirements recorded here. A consignment whose destination and category match none is blocked with "not in this tool's data" - never treated as needing no tests. A requirement keeps applications in DRAFT until you confirm it with a source and the date you checked it.</p>
+    <div id="req-list" class="recs"></div>
+    <p class="empty" id="req-empty" hidden>No requirements recorded.</p>
+    <h3 class="sub">Starters from the EIC's 2012 instructions</h3>
+    <p class="hint">Loaded only when you press one, and unconfirmed: the EU rules that document names have since been replaced. It gives no lab turnaround or sample age, so set those yourself.</p>
+    <div class="btnrow" id="presets"></div>
+    <h3 class="sub" id="q-heading">Add a requirement</h3>
+    <form id="req-form" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="q-dest">Destination market</label><input type="text" id="q-dest" required></div>
+        <div class="field"><label for="q-cat">Product category</label><input type="text" id="q-cat" required></div>
+      </div>
+      <div id="q-tests"></div>
+      <div class="btnrow"><button class="btn ghost" type="button" id="q-addtest">Add a test</button></div>
+      <div class="row2">
+        <div class="field"><label for="q-source">Source <span class="hint">document, clause, link</span></label><input type="text" id="q-source"></div>
+        <div class="field"><label for="q-checked">Checked against it on</label><div class="inp"><input type="date" id="q-checked"></div></div>
+      </div>
+      <label class="check"><input type="checkbox" id="q-confirmed"> I have checked this against the current text</label>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save requirement</button>
+        <button class="btn ghost" type="button" id="q-new">Start a new one</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── certificates ───────── -->
+  <section class="card panel" id="panel-certificates" hidden>
+    <h2>Issued certificates, by shipping bill or export declaration</h2>
+    <div class="field">
+      <label for="lookup">Find the certificate for a shipping bill or export declaration</label>
+      <div class="lookrow"><input type="text" id="lookup"><button class="btn ghost" type="button" id="lookup-go">Find</button></div>
+    </div>
+    <div id="lookup-out"></div>
+
+    <h3 class="sub">Record an issued certificate</h3>
+    <p class="hint">Entries are never edited or deleted. To fix one, record it again and choose the entry under <em>Corrects</em>. Each entry keeps a copy of the consignment and approval it was checked against.</p>
+    <form id="cert-form" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="h-con">Consignment</label><select id="h-con"></select></div>
+        <div class="field"><label for="h-no">Certificate number</label><input type="text" id="h-no" required></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="h-auth">Issued by</label><select id="h-auth"></select></div>
+        <div class="field"><label for="h-date">Date of issue</label><div class="inp"><input type="date" id="h-date"></div></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="h-kind">Stored against</label><select id="h-kind"><option value="shipping-bill">Shipping bill (India)</option><option value="export-declaration">Export declaration (Philippines)</option></select></div>
+        <div class="field"><label for="h-doc">Its number</label><input type="text" id="h-doc"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="h-net">Net weight on the certificate</label><div class="inp has-suf"><input type="text" id="h-net" inputmode="decimal"><span class="suf">kg</span></div></div>
+        <div class="field"><label for="h-pkgs">Packages on the certificate</label><input type="text" id="h-pkgs" inputmode="numeric"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="h-supersedes">Corrects</label><select id="h-supersedes"></select></div>
+        <div class="field"><label for="h-reason">Reason for the correction</label><input type="text" id="h-reason"></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Record certificate</button></div>
+    </form>
+    <h3 class="sub">The register</h3>
+    <div id="cert-list" class="recs"></div>
+    <p class="empty" id="cert-empty" hidden>No certificates recorded.</p>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Settings and the sources behind every rule</h2>
+    <form id="settings-form" autocomplete="off">
+      <div class="row2">
+        <div class="field"><label for="s-renew">Warn this many days before an approval ends <span class="hint" id="s-renew-hint"></span></label><input type="number" id="s-renew" min="0" max="730"></div>
+        <div class="field"><label for="s-lead">Days between last lab report and shipment <span class="hint" id="s-lead-hint"></span></label><input type="number" id="s-lead" min="0" max="90"></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save settings</button></div>
+    </form>
+    <p class="hint">Your book is the file <code id="data-path"></code>. Anyone who can read that file on this machine can read your approval numbers, consignments and certificates; nothing is sent anywhere.</p>
+    <h3 class="sub">Rules and where they come from</h3>
+    <div id="rules" class="recs"></div>
+    <p class="note">This tool prints <strong>no fee</strong>: the figures found for the EIC fee disagreed. No FDA Philippines rule is built in, because none could be confirmed; record what your FDA letter says as a requirement. The tool is not legal advice, files nothing, and is linked to no EIC, BFAR or FDA system. "Ready" means nothing you recorded stops the application; it never means the consignment complies.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Related: <a href="https://sreenivas-sadhu-prabhakara.github.io/phytosanitary-fumigation-organizer/">Phytosanitary &amp; Fumigation Organizer</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/ph-export-clearance-navigator-tradenet/">PH Export Clearance Navigator</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
